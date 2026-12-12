@@ -996,8 +996,11 @@ function create_console(banner) {
     height: 200,
     completion: function (command, callback) {
       if (!ready || running) return callback([]);
-      rpc("repl_complete", { command })
-        .then(res => callback(res || []))
+      const m = command.match(/^(.*?)([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*\.?)$/);
+      const lead = m ? m[1] : "";
+      const expr = m ? m[2] : command;
+      rpc("repl_complete", { command: expr })
+        .then(res => callback((res || []).map(item => lead + item)))
         .catch(() => callback([]));
     },
     keymap: {
