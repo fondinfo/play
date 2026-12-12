@@ -764,6 +764,26 @@ async function save_file() {
   }
 }
 
+const IMAGE_TYPES = {
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  gif: "image/gif",
+  webp: "image/webp",
+  bmp: "image/bmp",
+};
+
+function open_image_tab(array, name, type) {
+  const url = URL.createObjectURL(new Blob([array], { type }));
+  const win = window.open(url, "_blank");
+  if (!win) {
+    URL.revokeObjectURL(url);
+    download_blob(array, name, type);
+    return;
+  }
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
 async function load_file(fn) {
   if (!fn) return;
   try {
@@ -775,7 +795,12 @@ async function load_file(fn) {
       editor.setValue("");
       render_file_list(res.entries, "");
     } else if (res.kind === "binary") {
-      download_blob(res.data, fn, "application/octet-stream");
+      const ext = fn.split(".").pop().toLowerCase();
+      if (IMAGE_TYPES[ext]) {
+        open_image_tab(res.data, fn, IMAGE_TYPES[ext]);
+      } else {
+        download_blob(res.data, fn, "application/octet-stream");
+      }
       await update_file_list();
     } else {
       current_file = fn;
