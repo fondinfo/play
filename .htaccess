@@ -1,0 +1,6 @@
+# Optional Apache headers for Cross-Origin Isolation (SharedArrayBuffer) without reload.
+# If mod_headers or .htaccess is disabled, coi-serviceworker.js acts as automatic fallback.
+<IfModule mod_headers.c>
+    Header always set Cross-Origin-Opener-Policy "same-origin"
+    Header always set Cross-Origin-Embedder-Policy "credentialless"
+</IfModule>
