@@ -22,4 +22,4 @@ Browser-based Python 3 playground for *Fondamenti di Informatica* (Università d
 
 ## Self-Hosted Deployment
 
-Copy `index.html`, `app.js`, `app.css`, `worker.js`, `g2d_worker.py`, `coi-serviceworker.js`, `logo.svg`, `python-logo.svg`, `.htaccess` alongside `vendor/` and `fondinfo.zip`.
+Run `./fetch_vendor.py` to populate `vendor/` from the exact versions declared in `index.html`, then copy `index.html`, `app.js`, `app.css`, `worker.js`, `g2d_worker.py`, `coi-serviceworker.js`, `logo.svg`, `python-logo.svg`, `.htaccess`, `vendor/`, and `fondinfo.zip` to the server.
