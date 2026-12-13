@@ -4,14 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Fondinfo Playground</title>
-    <link id="favicon" rel="icon" href="" />
+    <link rel="icon" href="logo.svg" />
     <script src="coi-serviceworker.js"></script>
     <link id="app_css" rel="stylesheet" href="app.css" />
   </head>
 
   <body>
     <h1>
-    <img id="logo" alt="">
+    <img src="python-logo.svg" alt="">
     <a href="https://fondinfo.github.io/">Fondinfo Playground</a>
     <input type="button" id="run_button" value="▶️ RUN&nbsp;" onclick="call_script()" title="Run (Ctrl+Enter)" />
     <input type="button" id="clear_button" value="⏹️ STOP" onclick="stop_execution()" style="display:none" title="Stop (Ctrl+C)" />
@@ -30,72 +30,46 @@
     <script>
       (async function () {
         const useCdn = location.hostname.endsWith("github.io") ||
-          !(await fetch("pyodide.mjs", { method: "HEAD" }).then(r => r.ok, () => false));
+          !(await fetch("vendor/pyodide/pyodide.mjs", { method: "HEAD" }).then(r => r.ok, () => false));
 
-        const assets = useCdn ? {
-          favicon: "/images/logo.svg",
-          logo: "/images/dev/python-logo.svg",
-          styles: [
-            "https://cdn.jsdelivr.net/npm/codemirror@6.65.7/lib/codemirror.min.css",
-            "https://cdn.jsdelivr.net/npm/codemirror@6.65.7/addon/hint/show-hint.min.css",
-            "https://cdn.jsdelivr.net/npm/jquery.terminal@2.48.1/css/jquery.terminal.min.css",
-            "https://cdn.jsdelivr.net/npm/jquery-ui@1.14.2/dist/themes/base/jquery-ui.min.css"
-          ],
-          scripts: [
-            "https://cdn.jsdelivr.net/npm/codemirror@6.65.7/lib/codemirror.min.js",
-            "https://cdn.jsdelivr.net/npm/codemirror@6.65.7/mode/python/python.min.js",
-            "https://cdn.jsdelivr.net/npm/codemirror@6.65.7/addon/edit/matchbrackets.min.js",
-            "https://cdn.jsdelivr.net/npm/codemirror@6.65.7/addon/hint/show-hint.min.js",
-            "https://cdn.jsdelivr.net/npm/jquery@4.1.0",
-            "https://cdn.jsdelivr.net/npm/jquery-ui@1.14.2/dist/jquery-ui.min.js",
-            "https://cdn.jsdelivr.net/npm/jquery.terminal@2.48.1/js/jquery.terminal.min.js",
-            "https://cdn.jsdelivr.net/npm/jquery-ui-touch-punch@0.2.3/jquery.ui.touch-punch.min.js"
-          ],
-          config: {
-            pyodideUrl: "https://cdn.jsdelivr.net/npm/pyodide@314.0.8/pyodide.mjs",
-            projectUrls: [
-              "/fondpy/fondinfo.zip",
-              "fondinfo.zip",
-              "https://fondinfo.github.io/fondpy/fondinfo.zip"
-            ]
-          }
-        } : {
-          favicon: "python-logo-only.svg",
-          logo: "python-logo-only.svg",
-          styles: [
-            "codemirror/lib/codemirror.css",
-            "codemirror/addon/hint/show-hint.css",
-            "jquery/jquery.terminal.min.css",
-            "jquery/jquery-ui.min.css"
-          ],
-          scripts: [
-            "codemirror/lib/codemirror.js",
-            "codemirror/mode/python/python.js",
-            "codemirror/addon/edit/matchbrackets.js",
-            "codemirror/addon/hint/show-hint.js",
-            "jquery/jquery.min.js",
-            "jquery/jquery-ui.min.js",
-            "jquery/jquery.terminal.min.js"
-          ],
-          config: {
-            pyodideUrl: "pyodide.mjs",
-            projectUrls: ["fondinfo.zip"]
-          }
+        const CDN = "https://cdn.jsdelivr.net/npm/";
+        const resolve = path => useCdn
+          ? CDN + path
+          : "vendor/" + path.replace(/@[^/]+/, "");
+
+        const styles = [
+          "codemirror@6.65.7/lib/codemirror.min.css",
+          "codemirror@6.65.7/addon/hint/show-hint.min.css",
+          "jquery.terminal@2.48.1/css/jquery.terminal.min.css",
+          "jquery-ui@1.14.2/dist/themes/base/jquery-ui.min.css"
+        ];
+        const scripts = [
+          "codemirror@6.65.7/lib/codemirror.min.js",
+          "codemirror@6.65.7/mode/python/python.min.js",
+          "codemirror@6.65.7/addon/edit/matchbrackets.min.js",
+          "codemirror@6.65.7/addon/hint/show-hint.min.js",
+          "jquery@4.1.0/dist/jquery.min.js",
+          "jquery-ui@1.14.2/dist/jquery-ui.min.js",
+          "jquery.terminal@2.48.1/js/jquery.terminal.min.js",
+          "jquery-ui-touch-punch@0.2.3/jquery.ui.touch-punch.min.js"
+        ];
+
+        window.PLAYGROUND_CONFIG = {
+          pyodideUrl: resolve("pyodide@314.0.8/pyodide.mjs"),
+          projectUrls: useCdn
+            ? ["/fondpy/fondinfo.zip", "fondinfo.zip", "https://fondinfo.github.io/fondpy/fondinfo.zip"]
+            : ["fondinfo.zip"]
         };
 
-        document.getElementById("favicon").href = assets.favicon;
-        document.getElementById("logo").src = assets.logo;
-        window.PLAYGROUND_CONFIG = assets.config;
-
         const appCss = document.getElementById("app_css");
-        for (const href of assets.styles) {
+        for (const path of styles) {
           const link = document.createElement("link");
           link.rel = "stylesheet";
-          link.href = href;
+          link.href = resolve(path);
           appCss.before(link);
         }
 
-        for (const src of [...assets.scripts, "app.js"]) {
+        for (const src of [...scripts.map(resolve), "app.js"]) {
           const script = document.createElement("script");
           script.src = src;
           script.async = false;

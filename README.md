@@ -7,7 +7,7 @@ Browser-based Python 3 playground for *Fondamenti di Informatica* (Università d
 
 ## Architecture
 
-- `index.html`: unified entry point (auto-detects self-hosted local `pyodide.mjs`, `codemirror/`, `jquery/`, `fondinfo.zip` vs GitHub Pages CDN assets).
+- `index.html`: unified entry point (auto-detects local `vendor/` assets vs GitHub Pages CDN).
 - `app.js` / `app.css`: main-thread UI (CodeMirror editor, jQuery Terminal REPL, `g2d` canvas/audio renderer, delayed parameter calltips, error-line highlighting).
 - `worker.js`: Pyodide Web Worker (`IDBFS` persistence, `SharedArrayBuffer` interrupt & synchronous `input()`/`g2d` dialogs, autocomplete and `inspect.signature` calltips).
 - `g2d_worker.py`: `g2d` backend installed as `/g2d.py` in the worker, streaming batched drawing commands to the main thread.
@@ -22,4 +22,4 @@ Browser-based Python 3 playground for *Fondamenti di Informatica* (Università d
 
 ## Self-Hosted Deployment
 
-Copy `index.html`, `app.js`, `app.css`, `worker.js`, `g2d_worker.py`, `coi-serviceworker.js`, `.htaccess` alongside local `pyodide.mjs`, `codemirror/`, `jquery/`, `python-logo-only.svg`, and `fondinfo.zip`.
+Copy `index.html`, `app.js`, `app.css`, `worker.js`, `g2d_worker.py`, `coi-serviceworker.js`, `logo.svg`, `python-logo.svg`, `.htaccess` alongside `vendor/` and `fondinfo.zip`.
